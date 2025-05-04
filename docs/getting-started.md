@@ -1,49 +1,85 @@
----
-id: environment-setup
-title: Get Started with React Native
-hide_table_of_contents: true
----
+// App.js
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import PlatformSupport from '@site/src/theme/PlatformSupport';
-import BoxLink from '@site/src/theme/BoxLink';
+import HomeScreen from './screens/HomeScreen';
+import CourseScreen from './screens/CourseScreen';
+import QuizScreen from './screens/QuizScreen';
 
-**React Native allows developers who know React to create native apps.** At the same time, native developers can use React Native to gain parity between native platforms by writing common features once.
+const Stack = createNativeStackNavigator();
 
-We believe that the best way to experience React Native is through a **Framework**, a toolbox with all the necessary APIs to let you build production ready apps.
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator initialRouteName="Accueil">
+        <Stack.Screen name="Accueil" component={HomeScreen} />
+        <Stack.Screen name="Cours" component={CourseScreen} />
+        <Stack.Screen name="Quiz" component={QuizScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
 
-You can also use React Native without a Framework, however we’ve found that most developers benefit from using a React Native Framework like [Expo](https://expo.dev). Expo provides features like file-based routing, high-quality universal libraries, and the ability to write plugins that modify native code without having to manage native files.
+// screens/HomeScreen.js
+import React from 'react';
+import { View, Text, Button } from 'react-native';
 
-<details>
-<summary>Can I use React Native without a Framework?</summary>
+export default function HomeScreen({ navigation }) {
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 24, marginBottom: 20 }}>Bienvenue sur CryptoLearn 🚀</Text>
+      <Button title="Commencer le cours" onPress={() => navigation.navigate('Cours')} />
+    </View>
+  );
+}
 
-Yes. You can use React Native without a Framework. **However, if you’re building a new app with React Native, we recommend using a Framework.**
+// screens/CourseScreen.js
+import React from 'react';
+import { View, Text, Button, ScrollView } from 'react-native';
 
-In short, you’ll be able to spend time writing your app instead of writing an entire Framework yourself in addition to your app.
+export default function CourseScreen({ navigation }) {
+  return (
+    <ScrollView contentContainerStyle={{ padding: 20 }}>
+      <Text style={{ fontSize: 20, marginBottom: 10 }}>Chapitre 1 : La Blockchain</Text>
+      <Text style={{ marginBottom: 20 }}>
+        Une blockchain est comme un carnet partagé. Chaque fois qu’une transaction est faite, elle est ajoutée à la chaîne. Une fois ajoutée, personne ne peut la modifier.
+      </Text>
+      <Text style={{ fontStyle: 'italic', marginBottom: 20 }}>
+        📘 Exemple : Imagine une feuille de classe où tout le monde voit les notes et personne ne peut tricher !
+      </Text>
+      <Button title="Faire le Quiz" onPress={() => navigation.navigate('Quiz')} />
+    </ScrollView>
+  );
+}
 
-The React Native community has spent years refining approaches to navigation, accessing native APIs, dealing with native dependencies, and more. Most apps need these core features. A React Native Framework provides them from the start of your app.
+// screens/QuizScreen.js
+import React, { useState } from 'react';
+import { View, Text, Button } from 'react-native';
 
-Without a Framework, you’ll either have to write your own solutions to implement core features, or you’ll have to piece together a collection of pre-existing libraries to create a skeleton of a Framework. This takes real work, both when starting your app, then later when maintaining it.
+export default function QuizScreen() {
+  const [answered, setAnswered] = useState(false);
+  const [correct, setCorrect] = useState(false);
 
-If your app has unusual constraints that are not served well by a Framework, or you prefer to solve these problems yourself, you can make a React Native app without a Framework using Android Studio, Xcode. If you’re interested in this path, learn how to [set up your environment](set-up-your-environment) and how to [get started without a framework](getting-started-without-a-framework).
+  const handleAnswer = (isCorrect) => {
+    setCorrect(isCorrect);
+    setAnswered(true);
+  };
 
-</details>
+  return (
+    <View style={{ padding: 20 }}>
+      <Text style={{ fontSize: 18, marginBottom: 10 }}>
+        📍 Question : Que représente une blockchain ?
+      </Text>
+      <Button title="Un tableau Excel" onPress={() => handleAnswer(false)} />
+      <Button title="Un carnet partagé et sécurisé" onPress={() => handleAnswer(true)} />
+      <Button title="Un serveur central" onPress={() => handleAnswer(false)} />
 
-## Start a new React Native project with Expo
-
-<PlatformSupport platforms={['android', 'ios', 'tv', 'web']} />
-
-Expo is a production-grade React Native Framework. Expo provides developer tooling that makes developing apps easier, such as file-based routing, a standard library of native modules, and much more.
-
-Expo's Framework is free and open source, with an active community on [GitHub](https://github.com/expo) and [Discord](https://chat.expo.dev). The Expo team works in close collaboration with the React Native team at Meta to bring the latest React Native features to the Expo SDK.
-
-The team at Expo also provides Expo Application Services (EAS), an optional set of services that complements Expo, the Framework, in each step of the development process.
-
-To create a new Expo project, run the following in your terminal:
-
-```shell
-npx create-expo-app@latest
-```
-
-Once you’ve created your app, check out the rest of Expo’s getting started guide to start developing your app.
-
-<BoxLink href="https://docs.expo.dev/get-started/set-up-your-environment">Continue with Expo</BoxLink>
+      {answered && (
+        <Text style={{ marginTop: 20, fontSize: 16, color: correct ? 'green' : 'red' }}>
+          {correct ? '✅ Bonne réponse !' : '❌ Mauvaise réponse. Réessaie !'}
+        </Text>
+      )}
+    </View>
+  );
+}
